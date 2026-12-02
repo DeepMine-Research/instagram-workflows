@@ -1,0 +1,260 @@
+{
+  "name": "Instagram Creator Outreach to Sheets and CRM",
+  "nodes": [
+    {
+      "id": "6474fdcf-355f-4a63-bc37-000000000001",
+      "name": "Run Manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "6474fdcf-355f-4a63-bc37-000000000002",
+      "name": "Discover Related Profiles",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        250,
+        0
+      ],
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/deepmine~instagram-related-profiles/run-sync-get-dataset-items?clean=true&maxTotalChargeUsd=0.05",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"usernames\": [\n    \"natgeo\"\n  ],\n  \"mode\": \"related\",\n  \"maxDepth\": 1,\n  \"maxResultsPerProfile\": 15,\n  \"maxResults\": 20,\n  \"includeStats\": true,\n  \"includeDetails\": true,\n  \"includeReels\": false,\n  \"includeContactDetails\": false\n}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 290000
+        }
+      },
+      "notes": "Edit usernames and caps. Connect an Apify Bearer Auth credential.",
+      "notesInFlow": true
+    },
+    {
+      "id": "6474fdcf-355f-4a63-bc37-000000000003",
+      "name": "Choose Profiles",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const rows = $input.first().json.body;\nif (!Array.isArray(rows)) throw new Error('Expected an array of related profiles.');\nconst names = new Set();\nfor (const row of rows) {\n  const name = typeof row?.username === 'string' ? row.username.trim().toLowerCase() : '';\n  if (row?.isPrivate !== true && /^[a-z0-9_.]{1,30}$/.test(name) && /[a-z0-9_]/.test(name)) names.add(name);\n}\nconst usernames = [...names].slice(0, 20);\nreturn usernames.length ? [{ json: { usernames, maxResults: usernames.length, includeContactDetails: true, includeStats: true, includeReels: false, includeLatestPosts: false } }] : [];"
+      }
+    },
+    {
+      "id": "6474fdcf-355f-4a63-bc37-000000000004",
+      "name": "Enrich Public Contacts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        750,
+        0
+      ],
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/deepmine~instagram-email-scraper/run-sync-get-dataset-items?clean=true&maxTotalChargeUsd=0.10",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 290000
+        }
+      },
+      "notes": "Connect the same Apify Bearer Auth credential.",
+      "notesInFlow": true
+    },
+    {
+      "id": "6474fdcf-355f-4a63-bc37-000000000005",
+      "name": "Prepare Leads",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const rows = $input.first().json.body;\nif (!Array.isArray(rows)) throw new Error('Expected an array of enriched profiles.');\nconst leads = new Map();\nfor (const row of rows) {\n  const username = typeof row?.username === 'string' ? row.username.trim().toLowerCase() : '';\n  if (!/^[a-z0-9_.]{1,30}$/.test(username) || !/[a-z0-9_]/.test(username) || row.isPrivate === true || leads.has(username)) continue;\n  const published = [row.businessEmail, row.contactEmail, ...(Array.isArray(row.emails) ? row.emails : [])];\n  const emails = [...new Set(published.filter((email) => typeof email === 'string').map((email) => email.trim().toLowerCase()).filter((email) => /^[a-z0-9.!#$%&'*+/=?^_\\x60{|}~-]+@[a-z0-9-]+(?:\\.[a-z0-9-]+)+$/i.test(email)))];\n  if (!emails.length) continue;\n  leads.set(username, {\n    username, profile_url: 'https://www.instagram.com/' + username + '/',\n    email: emails[0], followers: Number.isFinite(row.followersCount) ? row.followersCount : '',\n    engagement_pct: Number.isFinite(row.engagementRate) ? row.engagementRate : '',\n  });\n}\nreturn [...leads.values()].map((json) => ({ json }));"
+      }
+    },
+    {
+      "id": "6474fdcf-355f-4a63-bc37-000000000006",
+      "name": "Upsert Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        1250,
+        0
+      ],
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Instagram Leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "username"
+          ],
+          "schema": []
+        },
+        "options": {
+          "cellFormat": "RAW",
+          "handlingExtraData": "error"
+        }
+      },
+      "notes": "Select Google Sheets credentials and the destination tab.",
+      "notesInFlow": true
+    },
+    {
+      "id": "6474fdcf-355f-4a63-bc37-000000000007",
+      "name": "Build CRM Batch",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1500,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const leads = $('Prepare Leads').all().map(({ json }) => ({ ...json, idempotency_key: 'instagram:' + json.username }));\nreturn leads.length ? [{ json: { leads } }] : [];"
+      }
+    },
+    {
+      "id": "6474fdcf-355f-4a63-bc37-000000000008",
+      "name": "Deliver to HubSpot or Clay",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1750,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://example.invalid/replace-with-crm-webhook",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "notes": "Use a HubSpot or Clay webhook or an adapter that accepts the documented JSON batch and upserts by idempotency_key.",
+      "notesInFlow": true
+    }
+  ],
+  "connections": {
+    "Run Manually": {
+      "main": [
+        [
+          {
+            "node": "Discover Related Profiles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Discover Related Profiles": {
+      "main": [
+        [
+          {
+            "node": "Choose Profiles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Choose Profiles": {
+      "main": [
+        [
+          {
+            "node": "Enrich Public Contacts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enrich Public Contacts": {
+      "main": [
+        [
+          {
+            "node": "Prepare Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Leads": {
+      "main": [
+        [
+          {
+            "node": "Upsert Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Build CRM Batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build CRM Batch": {
+      "main": [
+        [
+          {
+            "node": "Deliver to HubSpot or Clay",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "UTC",
+    "executionTimeout": 900
+  },
+  "active": false,
+  "pinData": {}
+}

@@ -1,0 +1,402 @@
+{
+  "name": "Instagram Brand Comments to Slack and Notion",
+  "nodes": [
+    {
+      "id": "6474fdcf-355f-4a63-bc37-000000000001",
+      "name": "Every Hour",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "6474fdcf-355f-4a63-bc37-000000000002",
+      "name": "Run Manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        220
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "6474fdcf-355f-4a63-bc37-000000000003",
+      "name": "Configure Targets",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        110
+      ],
+      "parameters": {
+        "jsCode": "// Enter up to ten profiles and twenty direct post or reel URLs.\nconst profiles = ['instagram'];\nconst posts = [];\nconst usernames = [...new Set(profiles.map((name) => name.trim().replace(/^@/, '').toLowerCase()))];\nif (usernames.some((name) => !/^[a-z0-9_.]{1,30}$/.test(name)) || usernames.length > 10) {\n  throw new Error('Enter up to ten Instagram usernames.');\n}\nif (posts.length > 20 || (!usernames.length && !posts.length)) throw new Error('Enter targets: up to twenty direct URLs plus up to ten usernames.');\nreturn [{ json: { posts, profileInput: { usernames, resultsType: 'posts', resultsLimit: 3, maxResults: 30, skipPinnedPosts: true } } }];"
+      },
+      "notes": "Replace the example profile with profiles you monitor. Add specific posts or reels to posts.",
+      "notesInFlow": true
+    },
+    {
+      "id": "6474fdcf-355f-4a63-bc37-000000000004",
+      "name": "Have Profile Targets",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        110
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6474fdcf-355f-4a63-bc37-100000000100",
+              "leftValue": "={{ $json.profileInput.usernames.length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "6474fdcf-355f-4a63-bc37-000000000005",
+      "name": "List Recent Posts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/deepmine~instagram-scraper/run-sync-get-dataset-items?clean=true&maxTotalChargeUsd=0.05",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.profileInput }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 290000
+        }
+      },
+      "notes": "Connect an Apify Bearer Auth credential.",
+      "notesInFlow": true
+    },
+    {
+      "id": "6474fdcf-355f-4a63-bc37-000000000006",
+      "name": "Choose Posts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        110
+      ],
+      "parameters": {
+        "jsCode": "const config = $('Configure Targets').first().json;\nconst rows = $input.first().json.body ?? [];\nif (!Array.isArray(rows)) throw new Error('Expected an array of recent posts.');\nfunction mediaUrl(value) {\n  const match = typeof value === 'string' && value.trim().match(/^https:\\/\\/(?:www\\.)?instagram\\.com\\/(p|reel|tv)\\/([A-Za-z0-9_-]+)\\/?(?:[?#]\\S*)?$/i);\n  return match ? [match[2], 'https://www.instagram.com/' + match[1].toLowerCase() + '/' + match[2] + '/'] : null;\n}\nconst targets = new Map();\nfor (const value of config.posts) {\n  const entry = mediaUrl(value);\n  if (!entry) throw new Error('Use canonical Instagram post or reel URLs in Configure Targets.');\n  targets.set(...entry);\n}\nfor (const row of rows) {\n  const entry = mediaUrl(row?.url);\n  if (entry && !targets.has(entry[0])) targets.set(...entry);\n}\nconst directUrls = [...targets.values()].slice(0, 25);\nreturn directUrls.length ? [{ json: { directUrls, resultsLimit: 20, maxResults: 300, onlyCommentsNewerThan: '1 day', sortCommentsBy: 'NEWEST_FIRST', includeNestedComments: false } }] : [];"
+      }
+    },
+    {
+      "id": "6474fdcf-355f-4a63-bc37-000000000007",
+      "name": "Fetch Comments",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        110
+      ],
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/deepmine~instagram-comments-scraper/run-sync-get-dataset-items?clean=true&maxTotalChargeUsd=0.20",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 290000
+        }
+      },
+      "notes": "Connect the same Apify Bearer Auth credential.",
+      "notesInFlow": true
+    },
+    {
+      "id": "6474fdcf-355f-4a63-bc37-000000000008",
+      "name": "Find Unseen Comments",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        110
+      ],
+      "parameters": {
+        "jsCode": "const rows = $input.first().json.body;\nif (!Array.isArray(rows)) throw new Error('Expected an array of comments.');\nconst cutoff = Date.now() - 30 * 86400000;\nconst seen = $getWorkflowStaticData('global').delivered ?? {};\nconst selected = new Set();\nconst items = [];\nfor (const row of rows) {\n  const id = typeof row?.id === 'string' ? row.id : '';\n  if (!/^[0-9]{1,30}$/.test(id) || selected.has(id) || seen[id] >= cutoff) continue;\n  const post = typeof row.postUrl === 'string' && row.postUrl.match(/^https:\\/\\/(?:www\\.)?instagram\\.com\\/(p|reel|tv)\\/([A-Za-z0-9_-]+)\\/?$/i);\n  if (!post) continue;\n  selected.add(id);\n  const author = typeof row.ownerUsername === 'string' && /^[a-z0-9_.]{1,30}$/i.test(row.ownerUsername) ? row.ownerUsername : 'unknown';\n  const url = 'https://www.instagram.com/' + post[1] + '/' + post[2] + '/c/' + id + '/';\n  const text = typeof row.text === 'string' ? row.text.replace(/[\\s\\u0000-\\u001f]+/g, ' ').trim().slice(0, 500) : '';\n  items.push({ json: { id, url, author, text: text || (row.isGif ? '[GIF]' : '[No text]') } });\n}\nreturn items;"
+      }
+    },
+    {
+      "id": "6474fdcf-355f-4a63-bc37-000000000009",
+      "name": "Archive in Notion",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1680,
+        110
+      ],
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "method": "POST",
+        "url": "https://api.notion.com/v1/pages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "2025-09-03"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  parent: { type: 'data_source_id', data_source_id: 'REPLACE_WITH_NOTION_DATA_SOURCE_ID' },\n  properties: {\n    Name: { title: [{ text: { content: 'Instagram comment ' + $json.id } }] },\n    'Comment URL': { url: $json.url },\n    Author: { rich_text: [{ text: { content: $json.author } }] },\n    Comment: { rich_text: [{ text: { content: $json.text } }] }\n  }\n} }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 400
+            }
+          },
+          "timeout": 20000
+        }
+      },
+      "notes": "Connect a Notion Bearer Auth credential and set the shared data-source ID.",
+      "notesInFlow": true
+    },
+    {
+      "id": "6474fdcf-355f-4a63-bc37-000000000010",
+      "name": "Build Slack Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1920,
+        110
+      ],
+      "parameters": {
+        "jsCode": "const items = $('Find Unseen Comments').all().map(({ json }) => json);\nconst safe = (text) => text.replace(/[~*_`]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').slice(0, 140);\nconst lines = items.slice(0, 15).map((item) => '<' + item.url + '|@' + safe(item.author) + '> ' + safe(item.text));\nif (items.length > lines.length) lines.push('More comments were archived in Notion.');\nreturn [{ json: { text: ['*Instagram: ' + items.length + ' new comments*', ...lines].join('\\n') } }];"
+      }
+    },
+    {
+      "id": "6474fdcf-355f-4a63-bc37-000000000011",
+      "name": "Send Slack Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        2160,
+        110
+      ],
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_SLACK_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "={{ $json.text }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false,
+          "unfurl_links": false,
+          "unfurl_media": false
+        }
+      },
+      "notes": "Connect Slack credentials and select the channel.",
+      "notesInFlow": true
+    },
+    {
+      "id": "6474fdcf-355f-4a63-bc37-000000000012",
+      "name": "Remember Delivered IDs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2400,
+        110
+      ],
+      "parameters": {
+        "jsCode": "const state = $getWorkflowStaticData('global');\nconst now = Date.now();\nconst cutoff = now - 30 * 86400000;\nconst seen = Object.fromEntries(Object.entries(state.delivered ?? {}).filter(([, time]) => time >= cutoff));\nconst items = $('Find Unseen Comments').all();\nfor (const { json: item } of items) seen[item.id] = now;\nstate.delivered = seen;\nreturn [{ json: { archived: items.length } }];"
+      }
+    }
+  ],
+  "connections": {
+    "Every Hour": {
+      "main": [
+        [
+          {
+            "node": "Configure Targets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Manually": {
+      "main": [
+        [
+          {
+            "node": "Configure Targets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configure Targets": {
+      "main": [
+        [
+          {
+            "node": "Have Profile Targets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Have Profile Targets": {
+      "main": [
+        [
+          {
+            "node": "List Recent Posts",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Choose Posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List Recent Posts": {
+      "main": [
+        [
+          {
+            "node": "Choose Posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Choose Posts": {
+      "main": [
+        [
+          {
+            "node": "Fetch Comments",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Comments": {
+      "main": [
+        [
+          {
+            "node": "Find Unseen Comments",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Unseen Comments": {
+      "main": [
+        [
+          {
+            "node": "Archive in Notion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Archive in Notion": {
+      "main": [
+        [
+          {
+            "node": "Build Slack Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Slack Digest": {
+      "main": [
+        [
+          {
+            "node": "Send Slack Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Slack Alert": {
+      "main": [
+        [
+          {
+            "node": "Remember Delivered IDs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "UTC",
+    "executionTimeout": 900
+  },
+  "active": false,
+  "pinData": {}
+}

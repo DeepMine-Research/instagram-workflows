@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "instagram-deepmine": {
+      "url": "https://mcp.apify.com/?tools=get-dataset-items,deepmine/instagram-profile-scraper,deepmine/instagram-related-profiles,deepmine/instagram-scraper,deepmine/instagram-comments-scraper,deepmine/instagram-hashtag-scraper,deepmine/instagram-stories-scraper,deepmine/instagram-email-scraper,deepmine/instagram-video-downloader,deepmine/instagram-reels-scraper,deepmine/instagram-trending-reels,deepmine/instagram-influencer-finder,deepmine/instagram-user-search,deepmine/instagram-reel-transcript-scraper"
+    }
+  }
+}

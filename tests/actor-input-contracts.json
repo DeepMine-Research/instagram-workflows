@@ -1,0 +1,198 @@
+{
+  "deepmine/instagram-scraper": {
+    "required": [],
+    "properties": {
+      "resultsType": {
+        "type": "string",
+        "enum": [
+          "posts",
+          "reels",
+          "details",
+          "comments"
+        ]
+      },
+      "directUrls": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "resultsLimit": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "onlyPostsNewerThan": {
+        "type": "string",
+        "pattern": "^(\\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])(T[0-2]\\d:[0-5]\\d(:[0-5]\\d)?(\\.\\d+)?Z?)?$|^(\\d+)\\s*(minute|hour|day|week|month|year)s?$"
+      },
+      "search": {
+        "type": "string"
+      },
+      "searchType": {
+        "type": "string",
+        "enum": [
+          "hashtag",
+          "user",
+          "profile",
+          "place"
+        ]
+      },
+      "searchLimit": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "addParentData": {
+        "type": "boolean"
+      },
+      "maxResults": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "usernames": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "skipPinnedPosts": {
+        "type": "boolean"
+      }
+    }
+  },
+  "deepmine/instagram-comments-scraper": {
+    "required": [],
+    "properties": {
+      "directUrls": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "sortCommentsBy": {
+        "type": "string",
+        "enum": [
+          "NEWEST_FIRST",
+          "MOST_LIKED"
+        ]
+      },
+      "resultsLimit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100000
+      },
+      "onlyCommentsNewerThan": {
+        "type": "string",
+        "pattern": "^(\\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])(T[0-2]\\d:[0-5]\\d(:[0-5]\\d)?(\\.\\d+)?Z?)?$|^(\\d+)\\s*(minute|hour|day|week|month|year)s?$"
+      },
+      "maxResults": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "includeNestedComments": {
+        "type": "boolean"
+      }
+    }
+  },
+  "deepmine/instagram-profile-scraper": {
+    "required": [
+      "usernames"
+    ],
+    "properties": {
+      "usernames": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "includeLatestPosts": {
+        "type": "boolean"
+      },
+      "includeContactDetails": {
+        "type": "boolean"
+      },
+      "maxResults": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "includeReels": {
+        "type": "boolean"
+      }
+    }
+  },
+  "deepmine/instagram-related-profiles": {
+    "required": [],
+    "properties": {
+      "usernames": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "mode": {
+        "type": "string",
+        "enum": [
+          "related",
+          "profiles"
+        ]
+      },
+      "maxDepth": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 11
+      },
+      "maxResultsPerProfile": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "maxResults": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "includeStats": {
+        "type": "boolean"
+      },
+      "includeDetails": {
+        "type": "boolean"
+      },
+      "includeReels": {
+        "type": "boolean"
+      },
+      "includeContactDetails": {
+        "type": "boolean"
+      }
+    }
+  },
+  "deepmine/instagram-email-scraper": {
+    "required": [],
+    "properties": {
+      "usernames": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "maxResults": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "includeContactDetails": {
+        "type": "boolean"
+      },
+      "includeStats": {
+        "type": "boolean"
+      },
+      "includeReels": {
+        "type": "boolean"
+      },
+      "includeLatestPosts": {
+        "type": "boolean"
+      }
+    }
+  }
+}
