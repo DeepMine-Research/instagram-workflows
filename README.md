@@ -8,6 +8,25 @@ Build creator shortlists, monitor public comments, or migrate an existing Instag
 - [Connect an MCP client](#connect-an-mcp-client)
 - [Run a Python or Node.js example](#run-an-example)
 
+**All-in prices, checked December 15, 2026** (USD per 1,000 results, no start fees):
+
+| Actor | Use it for | Free | Business |
+| --- | --- | ---: | ---: |
+| [Instagram Scraper](https://apify.com/deepmine/instagram-scraper) | Posts, reels, comments and profile details | $0.14 | $0.09 |
+| [Instagram Profile Scraper](https://apify.com/deepmine/instagram-profile-scraper) | Profile stats, bio links and engagement rate | $0.59 | $0.45 |
+
+For comparison, `apify/instagram-scraper` lists $2.70 on Free and $1.50 on Business per 1,000 results, and `apify/instagram-profile-scraper` lists $2.60 and $1.60 per 1,000 profiles.
+
+> **Running 100k+ rows a month?** Email [enterprise@preternix.com](mailto:enterprise@preternix.com) for a free 1,000-row side-by-side test and a Business plan cost projection.
+
+Try it with your `APIFY_TOKEN` set. The run stops at $0.05:
+
+```bash
+curl -s -X POST "https://api.apify.com/v2/acts/deepmine~instagram-scraper/run-sync-get-dataset-items?maxTotalChargeUsd=0.05" \
+  -H "Authorization: Bearer $APIFY_TOKEN" -H "Content-Type: application/json" \
+  -d '{"directUrls":["https://www.instagram.com/nasa/"],"resultsType":"posts","resultsLimit":10}'
+```
+
 ## Choose an Actor
 
 Input fields below are JSON keys. Open the linked Input tab for the full schema and defaults.
