@@ -12,8 +12,8 @@ Build creator shortlists, monitor public comments, or migrate an existing Instag
 
 | Actor | Use it for | Free | Business |
 | --- | --- | ---: | ---: |
-| [Instagram Scraper](https://apify.com/deepmine/instagram-scraper) | Posts, reels, comments and profile details | $0.14 | $0.09 |
-| [Instagram Profile Scraper](https://apify.com/deepmine/instagram-profile-scraper) | Profile stats, bio links and engagement rate | $0.59 | $0.45 |
+| [Instagram Scraper](https://apify.com/deepmine/instagram-scraper) | Posts, reels, comments and profile details | $0.08 | $0.08 |
+| [Instagram Profile Scraper](https://apify.com/deepmine/instagram-profile-scraper) | Profile stats, bio links and engagement rate | $0.49 | $0.45 |
 
 For comparison, `apify/instagram-scraper` lists $2.70 on Free and $1.50 on Business per 1,000 results, and `apify/instagram-profile-scraper` lists $2.60 and $1.60 per 1,000 profiles.
 

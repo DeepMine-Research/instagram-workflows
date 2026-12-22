@@ -83,14 +83,14 @@ About-this-account data is outside this mapping. If your pipeline requires join 
 
 ## Pricing comparison
 
-DeepMine prices checked on December 15, 2026; other listings as of December 2, 2026. USD per 1,000 matching rows, in Apify pricing tier order. No start or server-interface request fee is listed for the DeepMine routes shown.
+Prices checked on December 21, 2026. Platinum and Diamond prices of other Actors were last read on December 2, 2026, so check their pricing pages for those plans. USD per 1,000 matching rows, in Apify pricing tier order. No start or server-interface request fee is listed for the DeepMine routes shown.
 
 | Actor and event | Free | Bronze | Silver | Gold | Platinum | Diamond |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Apify Instagram Scraper](https://apify.com/apify/instagram-scraper/pricing), result | 2.70 | 2.30 | 1.90 | 1.50 | 0.90 | 0.50 |
-| [DeepMine Instagram Scraper](https://apify.com/deepmine/instagram-scraper/pricing), result | 0.14 | 0.12 | 0.10 | 0.09 | 0.09 | 0.09 |
-| [DeepMine Instagram Comments Scraper](https://apify.com/deepmine/instagram-comments-scraper/pricing), comment | 0.25 | 0.20 | 0.18 | 0.15 | 0.15 | 0.15 |
+| [DeepMine Instagram Scraper](https://apify.com/deepmine/instagram-scraper/pricing), result | 0.08 | 0.08 | 0.08 | 0.08 | 0.08 | 0.08 |
+| [DeepMine Instagram Comments Scraper](https://apify.com/deepmine/instagram-comments-scraper/pricing), comment | 0.09 | 0.09 | 0.08 | 0.07 | 0.07 | 0.07 |
 | [Apify Instagram Profile Scraper](https://apify.com/apify/instagram-profile-scraper/pricing), profile | 2.60 | 2.30 | 2.00 | 1.60 | 1.10 | 0.50 |
-| [DeepMine Instagram Profile Scraper](https://apify.com/deepmine/instagram-profile-scraper/pricing), profile | 0.59 | 0.59 | 0.52 | 0.45 | 0.45 | 0.45 |
+| [DeepMine Instagram Profile Scraper](https://apify.com/deepmine/instagram-profile-scraper/pricing), profile | 0.49 | 0.49 | 0.47 | 0.45 | 0.45 | 0.45 |
 
 DeepMine Instagram Scraper charges the same flat rate per row in every mode, including profile details in Details mode, with no add-on events. The optional About-this-account event on Apify Instagram Profile Scraper adds $7.00 / $6.00 / $5.00 / $4.00 / $3.00 / $2.50 per 1,000 across those tiers. Apify lists no start fee on either comparison Actor. Visit the pricing links for current rates.
