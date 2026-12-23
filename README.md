@@ -1,5 +1,40 @@
 # Instagram workflows
 
+## Switch from Apify's Instagram Actors in 10 seconds
+
+**$0.08/1K Instagram results, all-in, $0 start, no login. 18x cheaper than the most used Instagram scraper on Apify.** Across the five jobs below the gap is 3x to 25x. For the first row, change one Actor ID and keep your input:
+
+```diff
+- run = client.actor("apify/instagram-scraper").call(run_input=run_input)
++ run = client.actor("deepmine/instagram-scraper").call(run_input=run_input)
+```
+
+| Job | You use today | Preternix Actor | Starter | Business | Cheaper |
+| --- | --- | --- | ---: | ---: | ---: |
+| Posts, reels, comments and details | `apify/instagram-scraper` | [`deepmine/instagram-scraper`](https://apify.com/deepmine/instagram-scraper) | $2.30 to **$0.08** | $1.50 to **$0.08** | **18x** |
+| Profiles | `apify/instagram-profile-scraper` | [`deepmine/instagram-profile-scraper`](https://apify.com/deepmine/instagram-profile-scraper) | $2.30 to **$0.49** | $1.60 to **$0.45** | **3x** |
+| Reels | `apify/instagram-reel-scraper` | [`deepmine/instagram-reels-scraper`](https://apify.com/deepmine/instagram-reels-scraper) | $2.30 to **$0.08** | $1.00 to **$0.08** | **12x** |
+| Comments | `apify/instagram-comment-scraper` | [`deepmine/instagram-comments-scraper`](https://apify.com/deepmine/instagram-comments-scraper) | $2.30 to **$0.09** | $1.90 to **$0.07** | **25x** |
+| Hashtags | `apify/instagram-hashtag-scraper` | [`deepmine/instagram-hashtag-scraper`](https://apify.com/deepmine/instagram-hashtag-scraper) | $2.30 to **$0.10** | $1.90 to **$0.10** | **19x** |
+
+USD per 1,000 results, Apify Store list prices checked December 22, 2026. "Cheaper" is the smallest gap over the Free, Starter, Scale and Business plans, rounded down. Start fees and add-ons of the other Actors are left out.
+
+**Input mapping, first row:** `directUrls`, `resultsType`, `resultsLimit`, `onlyPostsNewerThan`, `search` and `searchType` keep their names. Posts, reels, comments and profile details cost the same, date filter included. Not offered: `extendOutputFunction`, which stops the run before anything is charged.
+
+What you pay on each plan, with a $0 start fee:
+
+| Preternix price per 1,000 | Free | Starter | Scale | Business |
+| --- | ---: | ---: | ---: | ---: |
+| `deepmine/instagram-scraper` (Instagram results) | $0.08 | $0.08 | $0.08 | $0.08 |
+| `deepmine/instagram-profile-scraper` (Instagram profiles) | $0.49 | $0.49 | $0.47 | $0.45 |
+| `deepmine/instagram-reels-scraper` (reels) | $0.08 | $0.08 | $0.08 | $0.08 |
+| `deepmine/instagram-comments-scraper` (comments) | $0.09 | $0.09 | $0.08 | $0.07 |
+| `deepmine/instagram-hashtag-scraper` (hashtag posts and reels) | $0.10 | $0.10 | $0.10 | $0.10 |
+
+You need an Apify account and token to run the Actors. The other rows can use different field names, so check the [input guides](migrations/README.md) before you switch them.
+
+**Ready to import:** [n8n](https://github.com/Preternix/apify-n8n-templates/blob/main/drop-in/n8n/instagram.json), [Make](https://github.com/Preternix/apify-n8n-templates/blob/main/drop-in/make/instagram.json) and [MCP](https://github.com/Preternix/apify-n8n-templates/blob/main/drop-in/mcp/instagram.json) files for this job, the [switch guide](https://preternix.com/switch/instagram/) on [preternix.com](https://preternix.com), or [all templates](https://preternix.com/templates/).
+
 Build creator shortlists, monitor public comments, or migrate an existing Instagram scraper input. This kit includes n8n imports, local Python and Node.js converters, and MCP setup for [DeepMine Actors on Apify](https://apify.com/deepmine).
 
 - [Choose an Actor](#choose-an-actor)
@@ -7,15 +42,6 @@ Build creator shortlists, monitor public comments, or migrate an existing Instag
 - [Migrate from Apify or Dami Studio](migrations/README.md)
 - [Connect an MCP client](#connect-an-mcp-client)
 - [Run a Python or Node.js example](#run-an-example)
-
-**All-in prices, checked December 15, 2026** (USD per 1,000 results, no start fees):
-
-| Actor | Use it for | Free | Business |
-| --- | --- | ---: | ---: |
-| [Instagram Scraper](https://apify.com/deepmine/instagram-scraper) | Posts, reels, comments and profile details | $0.08 | $0.08 |
-| [Instagram Profile Scraper](https://apify.com/deepmine/instagram-profile-scraper) | Profile stats, bio links and engagement rate | $0.49 | $0.45 |
-
-For comparison, `apify/instagram-scraper` lists $2.70 on Free and $1.50 on Business per 1,000 results, and `apify/instagram-profile-scraper` lists $2.60 and $1.60 per 1,000 profiles.
 
 > **Running 100k+ rows a month?** Email [enterprise@preternix.com](mailto:enterprise@preternix.com) for a free 1,000-row side-by-side test and a Business plan cost projection.
 
